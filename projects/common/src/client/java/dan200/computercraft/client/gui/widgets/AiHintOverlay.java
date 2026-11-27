@@ -41,17 +41,21 @@ public class AiHintOverlay extends AbstractWidget {
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return visible; // Intercept all clicks when visible
+        return visible && super.isMouseOver(mouseX, mouseY);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // Check if clicked inside the visual box
+        // When hidden, never consume clicks, otherwise every slot click in the
+        // container screen is swallowed and items cannot be moved.
+        if (!visible) return false;
+
         boolean insideX = mouseX >= getX() && mouseX < getX() + getWidth();
         boolean insideY = mouseY >= getY() && mouseY < getY() + getHeight();
         if (!insideX || !insideY) {
+            // Click outside the hint box dismisses it, but still consumes the click
+            // so it does not leak to the terminal/world underneath.
             this.visible = false;
-            return true; // Consume the click so it doesn't leak to the terminal
         }
         return true;
     }
